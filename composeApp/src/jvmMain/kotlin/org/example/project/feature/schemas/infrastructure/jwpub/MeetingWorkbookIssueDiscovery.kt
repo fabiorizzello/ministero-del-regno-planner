@@ -1,13 +1,17 @@
 package org.example.project.feature.schemas.infrastructure.jwpub
 
-object MeetingWorkbookIssueDiscovery {
-    private val BIMESTER_MONTHS = listOf(1, 3, 5, 7, 9, 11)
+import java.time.YearMonth
+import java.time.format.DateTimeFormatter
+import java.util.Locale
 
-    fun candidatesForYear(year: Int, startingFromMonth: Int): List<String> {
-        require(year in 1000..9999) { "year out of range: $year" }
-        require(startingFromMonth in 1..12) { "month out of range: $startingFromMonth" }
-        return BIMESTER_MONTHS
-            .filter { issueMonth -> issueMonth + 1 >= startingFromMonth }
-            .map { month -> "%04d%02d".format(year, month) }
+object MeetingWorkbookIssueDiscovery {
+    private val issueFormat = DateTimeFormatter.ofPattern("uuuuMM", Locale.ROOT)
+
+    fun candidatesFrom(month: YearMonth): Sequence<String> {
+        require(month.year in 1000..9999) { "year out of range: ${month.year}" }
+        val firstIssue = if (month.monthValue % 2 == 0) month.minusMonths(1) else month
+        return generateSequence(firstIssue) { it.plusMonths(2) }
+            .takeWhile { it.year <= 9999 }
+            .map(issueFormat::format)
     }
 }
